@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Undercover">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><title>Undercover</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d31;--line:#29344d;--accent:#7c5cff;--muted:#a8b2c7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#20294a,#0b1020 60%);color:#f7f8fc;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif;min-height:100vh}
+main{max-width:520px;margin:auto;padding:calc(22px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}.logo{font-size:27px;font-weight:900;letter-spacing:-1.5px}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+.tag{border:1px solid var(--line);border-radius:30px;padding:8px 11px;font-size:12px;color:#cbd5e1}
+.panel{background:rgba(21,29,49,.92);border:1px solid var(--line);border-radius:18px;padding:18px;margin:13px 0}
+h2{font-size:16px;margin:0 0 15px}.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.counter{display:flex;align-items:center;justify-content:space-between}.count{font-size:30px;font-weight:800}
+button,input{font:inherit}button{cursor:pointer;border:0}.small{background:#26314b;color:white;border:1px solid #3b4968;border-radius:12px;padding:10px 16px;font-size:20px}
+.primary{width:100%;padding:15px;border-radius:14px;background:linear-gradient(110deg,#7257f5,#9b65fa);color:white;font-weight:800;margin-top:10px}
+.choices{display:flex;gap:9px}.choice{flex:1;background:#202a42;border:1px solid var(--line);color:white;border-radius:13px;padding:13px 8px}.choice.active{border:2px solid #a18bff;background:#302957}
+input{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0e1729;color:white;outline:none}
+.hidden{display:none!important}.center{text-align:center}.player{font-size:27px;font-weight:850;margin:10px 0 20px}.word{font-size:clamp(34px,10vw,50px);font-weight:900;padding:35px 0;overflow-wrap:anywhere}
+.role{font-size:12px;letter-spacing:2px;color:#b8aaff;font-weight:800}.hint{font-size:13px;color:var(--muted)}
+.secondary{background:#202a42;color:white;border:1px solid var(--line);padding:12px;border-radius:12px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+</style></head><body><main>
+<header><div><div class="logo">UNDERCOVER</div><div class="sub">Le jeu des mots secrets</div></div><div class="tag">100 combos</div></header>
+<section id="setup">
+ <div class="panel"><h2>1. Nombre de joueurs</h2><div class="counter"><button class="small" id="minus">−</button><div class="count" id="count">4</div><button class="small" id="plus">+</button></div><p class="muted">De 3 à 30 joueurs.</p></div>
+ <div class="panel"><h2>2. Mode de jeu</h2><div class="choices"><button class="choice active" data-mode="undercover"><b>Undercover</b><div class="muted">Mot proche</div></button><button class="choice" data-mode="white"><b>Mister White</b><div class="muted">Sans mot</div></button></div><p class="muted" id="desc">Un joueur reçoit un mot différent.</p></div>
+ <div class="panel"><h2>3. Prénoms (facultatif)</h2><input id="names" placeholder="Paul, Lucas, Hugo, Tom"><p class="muted">Sépare les prénoms par des virgules. Les autres seront numérotés.</p></div>
+ <button class="primary" id="start">Lancer une partie →</button>
+</section>
+<section id="play" class="hidden">
+ <div class="row"><button class="secondary" id="back">← Accueil</button><span class="muted" id="progress"></span></div>
+ <div class="panel center"><div class="hint">PASSE LE TÉLÉPHONE À</div><div class="player" id="player"></div><p class="muted" id="instruction">Assure-toi que personne ne regarde.</p>
+ <button class="primary" id="reveal">Découvrir mon rôle 👁</button>
+ <div id="secret" class="hidden"><div class="role" id="role"></div><div class="word" id="word"></div><p class="hint">Mémorise ton information et ne la montre à personne.</p><button class="primary" id="hide">Cacher et passer au suivant</button></div></div>
+ <p class="hint center">Ne laisse personne regarder ton écran.</p>
+</section>
+<section id="finished" class="hidden">
+ <div class="panel center"><div style="font-size:42px">🎭</div><h2 style="font-size:25px">Tout le monde est prêt !</h2><p class="muted">La partie peut commencer. Chacun donne un indice, puis vous votez pour éliminer un suspect.</p></div>
+ <div class="panel"><h2>Règles rapides</h2><p class="muted">Les citoyens connaissent le même mot. L'Undercover connaît un mot proche. Mister White n'a aucun mot et doit deviner celui des citoyens s'il est éliminé.</p></div>
+ <button class="primary" id="new">Nouvelle partie ↻</button>
+</section>
+</main>
+<script>
+const pairs=[["Chat", "Chien"], ["Pomme", "Poire"], ["Plage", "Piscine"], ["Avion", "Hélicoptère"], ["Train", "Métro"], ["Pizza", "Burger"], ["Crêpe", "Gaufre"], ["Café", "Thé"], ["Lait", "Jus"], ["Gâteau", "Biscuit"], ["Football", "Rugby"], ["Tennis", "Badminton"], ["Ski", "Snowboard"], ["Vélo", "Trottinette"], ["Basket", "Handball"], ["Guitare", "Piano"], ["Violon", "Violoncelle"], ["Flûte", "Trompette"], ["Cinéma", "Théâtre"], ["Livre", "Magazine"], ["Montagne", "Colline"], ["Forêt", "Jungle"], ["Rivière", "Fleuve"], ["Océan", "Lac"], ["Désert", "Savane"], ["Soleil", "Lune"], ["Étoile", "Planète"], ["Nuage", "Brouillard"], ["Pluie", "Neige"], ["Orage", "Tempête"], ["Lion", "Tigre"], ["Loup", "Renard"], ["Aigle", "Faucon"], ["Dauphin", "Requin"], ["Tortue", "Escargot"], ["Éléphant", "Rhinocéros"], ["Girafe", "Zèbre"], ["Poule", "Canard"], ["Abeille", "Guêpe"], ["Papillon", "Libellule"], ["Paris", "Londres"], ["Rome", "Madrid"], ["France", "Italie"], ["Espagne", "Portugal"], ["Japon", "Chine"], ["Château", "Palais"], ["Appartement", "Maison"], ["Hôtel", "Camping"], ["École", "Université"], ["Bureau", "Usine"], ["Téléphone", "Tablette"], ["Ordinateur", "Télévision"], ["Casque", "Écouteurs"], ["Montre", "Bracelet"], ["Appareil photo", "Caméra"], ["Stylo", "Crayon"], ["Gomme", "Taille-crayon"], ["Sac", "Valise"], ["Chaussure", "Chausson"], ["Manteau", "Veste"], ["Dentiste", "Médecin"], ["Pompier", "Policier"], ["Avocat", "Juge"], ["Professeur", "Élève"], ["Cuisinier", "Pâtissier"], ["Voiture", "Moto"], ["Camion", "Bus"], ["Bateau", "Sous-marin"], ["Fusée", "Satellite"], ["Tracteur", "Bulldozer"], ["Or", "Argent"], ["Diamant", "Rubis"], ["Émeraude", "Saphir"], ["Fer", "Cuivre"], ["Bois", "Pierre"], ["Épée", "Sabre"], ["Arc", "Arbalète"], ["Bouclier", "Armure"], ["Couronne", "Diadème"], ["Trône", "Fauteuil"], ["Anniversaire", "Mariage"], ["Noël", "Pâques"], ["Vacances", "Week-end"], ["Réveil", "Horloge"], ["Matin", "Soir"], ["Dentifrice", "Savon"], ["Shampoing", "Après-shampoing"], ["Serviette", "Peignoir"], ["Brosse", "Peigne"], ["Parfum", "Déodorant"], ["Fraise", "Framboise"], ["Citron", "Orange"], ["Carotte", "Radis"], ["Tomate", "Poivron"], ["Pâtes", "Riz"], ["Éclair", "Tornade"], ["Volcan", "Geyser"], ["Fantôme", "Zombie"], ["Vampire", "Loup-garou"], ["Magicien", "Sorcier"]];
+let count=4,mode='undercover',players=[],index=0,shown=false;
+const $=id=>document.getElementById(id);
+function screen(s){['setup','play','finished'].forEach(x=>$(x).classList.toggle('hidden',x!==s))}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function update(){ $('count').textContent=count;$('minus').disabled=count<=3;$('plus').disabled=count>=30}
+$('minus').onclick=()=>{count=Math.max(3,count-1);update()};$('plus').onclick=()=>{count=Math.min(30,count+1);update()};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));$('desc').textContent=mode==='undercover'?'Un joueur reçoit un mot différent.':'Un joueur ne reçoit aucun mot.'});
+function showPlayer(){shown=false;$('secret').classList.add('hidden');$('reveal').classList.remove('hidden');$('player').textContent=players[index].name;$('progress').textContent=`Joueur ${index+1} / ${count}`;$('instruction').textContent='Assure-toi que personne ne regarde.'}
+$('start').onclick=()=>{let names=$('names').value.split(',').map(x=>x.trim()).filter(Boolean);players=Array.from({length:count},(_,i)=>({name:names[i]||`Joueur ${i+1}`,role:'citizen',word:''}));let special=Math.floor(Math.random()*count),pair=pairs[Math.floor(Math.random()*pairs.length)],flip=Math.random()<.5;players[special].role=mode;players.forEach(p=>p.word=flip?pair[0]:pair[1]);if(mode==='undercover')players[special].word=flip?pair[1]:pair[0];players=shuffle(players);index=0;showPlayer();screen('play')};
+$('reveal').onclick=()=>{if(shown)return;shown=true;let p=players[index];$('role').textContent=p.role==='citizen'?'CITOYEN':p.role==='undercover'?'UNDERCOVER':'MISTER WHITE';$('word').textContent=p.role==='white'?'❔':p.word;$('secret').classList.remove('hidden');$('reveal').classList.add('hidden');$('instruction').textContent='Ton information secrète :'};
+$('hide').onclick=()=>{index++;if(index>=count){screen('finished');return}showPlayer()};
+$('back').onclick=()=>screen('setup');$('new').onclick=()=>screen('setup');update();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
