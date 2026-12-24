@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Undercover</title>
+<meta name="description" content="Le jeu Undercover sur un seul téléphone, même hors connexion.">
+<meta name="theme-color" content="#0c0a1d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Undercover">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#0c0a1d;--card:#191533;--card2:#231d47;--line:#342c63;--v:#8b5cf6;--v2:#6d28d9;--txt:#fff;--mut:#bcb8d4;--red:#fb7185;--green:#4ade80;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--txt);min-height:100vh;min-height:100dvh;overflow-x:hidden;line-height:1.45;touch-action:manipulation;
+ background:radial-gradient(120% 60% at 50% -10%,#2c1d63 0%,transparent 70%),var(--bg)}
+#app{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+ padding:calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 20px) calc(env(safe-area-inset-left) + 16px)}
+.screen{flex:1;display:flex;flex-direction:column;gap:14px;animation:in .28s ease both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+h1{font-size:2.3rem;font-weight:800;letter-spacing:-.04em;text-align:center;margin-top:6px}
+h2{font-size:1.6rem;font-weight:800;letter-spacing:-.02em;text-align:center;overflow-wrap:anywhere}
+h3{font-size:.95rem;font-weight:700}
+.mut{color:var(--mut);font-size:.92rem}.center{text-align:center}
+.card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:48px;height:48px;border-radius:15px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:1.6rem}
+.step output{min-width:40px;text-align:center;font-size:1.35rem;font-weight:800}
+button{font:inherit;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #c4b5fd;outline-offset:2px}
+.btn{min-height:56px;width:100%;border:0;border-radius:18px;color:#fff;font-weight:700;font-size:1.08rem;padding:12px 16px;background:linear-gradient(135deg,var(--v),var(--v2));box-shadow:0 10px 26px -12px var(--v);transition:transform .12s}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.sec{background:var(--card2);border:1px solid var(--line);box-shadow:none}
+.link{background:none;border:0;color:var(--mut);min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.cats{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:60px;border-radius:17px;border:2px solid var(--line);background:var(--card);color:var(--txt);padding:10px 14px}
+.opt[aria-pressed=true]{border-color:var(--v);background:#2e2166}
+.opt .ic{font-size:1.6rem}.opt b{display:block;overflow-wrap:anywhere}.opt small{color:var(--mut)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:.8rem;padding:4px 2px}
+.seg button[aria-pressed=true]{background:var(--v2);color:#fff;border-color:var(--v)}
+textarea,input[type=text]{width:100%;font:inherit;font-size:16px;color:#fff;background:#100d26;border:1px solid var(--line);border-radius:14px;padding:12px}
+textarea{min-height:80px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:#100d26;border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:.85rem;max-width:100%;overflow-wrap:anywhere}
+.chip.out{opacity:.55;text-decoration:line-through}
+label.check{display:flex;gap:12px;align-items:center;min-height:44px;font-size:.93rem}
+label.check input{width:24px;height:24px;flex:none;accent-color:var(--v)}
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.big{font-size:4.2rem;line-height:1}
+.secret{width:100%;min-height:270px;justify-content:center;align-items:center;text-align:center;border-color:var(--v)}
+.word{font-size:2.3rem;font-weight:800;line-height:1.15;overflow-wrap:anywhere;hyphens:auto;max-width:100%}
+.word.long{font-size:1.7rem}
+.date{font-size:1.15rem;color:var(--mut)}
+.players{display:grid;gap:8px}
+.players .opt{min-height:54px}
+.players .opt span{overflow-wrap:anywhere;min-width:0}
+.badge{margin-left:auto;flex:none;font-weight:800}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--v)}
+.warn{color:#fcd34d;font-size:.88rem}
+.foot{margin-top:auto;display:flex;flex-direction:column;gap:10px;padding-top:6px}
+.sticky{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 25%);padding:18px 0 calc(env(safe-area-inset-bottom) + 4px)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<noscript><p style="padding:24px">Ce jeu a besoin de JavaScript.</p></noscript>
+<script>
+"use strict";
+const APP_VERSION = "1.0.0";
+const RAW = {"normal": "Boussole/GPS;Phoque/Otarie;Quiche/Tarte;Détective/Espion;Parapluie/Parasol;Crocodile/Alligator;Lapin/Lièvre;Chameau/Dromadaire;Pieuvre/Calamar;Guêpe/Frelon\nCorbeau/Corneille;Grenouille/Crapaud;Hibou/Chouette;Poney/Âne;Cygne/Flamant rose;Hamster/Cochon d'Inde;Requin/Orque;Papillon/Libellule;Autruche/Émeu;Castor/Loutre\nPigeon/Mouette;Escargot/Limace;Fourmi/Termite;Koala/Paresseux;Panda/Raton laveur;Loup/Husky;Moustique/Tique;Perroquet/Écho;Caméléon/Caméra cachée;Licorne/Rhinocéros\nCroissant/Brioche;Crêpe/Gaufre;Raclette/Fondue;Sushi/Maki;Burger/Kebab;Pizza/Flammekueche;Nutella/Confiture;Moutarde/Wasabi;Glaçon/Sorbet;Yaourt/Fromage blanc\nChips/Pop-corn;Champagne/Cidre;Café/Chicorée;Tisane/Soupe;Mayonnaise/Aïoli;Cornichon/Câpre;Macaron/Meringue;Éclair/Religieuse;Couscous/Taboulé;Lasagnes/Hachis parmentier\nAnanas/Mangue;Citron/Pamplemousse;Courgette/Concombre;Avocat/Artichaut;Cacahuète/Pistache;Miel/Sirop d'érable;Barbe à papa/Guimauve;Chewing-gum/Caramel mou;Buffet à volonté/Apéro dînatoire;Cantine/Restaurant d'entreprise\nOreiller/Doudou;Miroir/Selfie;Bougie/Lampe de poche;Réveil/Coq;Agenda/Pense-bête;Clé/Mot de passe;Valise/Sac à dos;Lunettes/Jumelles;Montre/Sablier;Perruque/Chapeau\nAspirateur/Balai;Frigo/Cave;Micro-ondes/Four;Baignoire/Jacuzzi;Hamac/Balançoire;Échelle/Escabeau;Ciseaux/Sécateur;Scotch/Pansement;Enveloppe/Colis;Tirelire/Coffre-fort\nTélécommande/Manette;Écouteurs/Boules Quies;Drone/Cerf-volant;Trottinette/Skateboard;Montgolfière/Dirigeable;Sous-marin/Scaphandre;Tandem/Pédalo;Ascenseur/Escalator;Métro/Tramway;Taxi/Auto-stop\nMagicien/Mentaliste;Clown/Humoriste;Boulanger/Pâtissier;Plombier/Égoutier;Astronaute/Parachutiste;Dentiste/Orthodontiste;Coiffeur/Toiletteur;Arbitre/Juge;Facteur/Livreur;Videur/Garde du corps\nNotaire/Huissier;Youtubeur/Animateur télé;Voyante/Météorologue;Baby-sitter/Nounou;Maître-nageur/Surfeur;Bûcheron/Jardinier;Pirate/Corsaire;Ninja/Samouraï;Chevalier/Gladiateur;Majordome/Concierge\nFantôme/Zombie;Vampire/Chauve-souris;Sorcière/Fée;Ange/Cupidon;Ogre/Géant;Lutin/Nain de jardin;Momie/Épouvantail;Sirène/Méduse;Dragon/Dinosaure;Yéti/Homme des cavernes\nPétanque/Bowling;Ping-pong/Badminton;Escalade/Accrobranche;Judo/Karaté;Ski/Snowboard;Plongée/Apnée;Marathon/Randonnée;Fléchettes/Tir à l'arc;Billard/Flipper;Cache-cache/Escape game\nYoga/Sieste;Karaoké/Chorale;Tombola/Loto;Poker/Bluff;Puzzle/Mots croisés;Piñata/Pochette-surprise;Penalty/Coup franc;Zumba/Aérobic\nPhare/Lampadaire;Igloo/Tipi;Château/Manoir;Bibliothèque/Librairie;Camping/Festival;Piscine/Parc aquatique;Zoo/Cirque;Musée/Brocante;Ascension/Spéléologie;Péage/Douane\nOasis/Mirage;Volcan/Geyser;Plage/Bac à sable;Grenier/Débarras;Gare/Aéroport;Spa/Hammam;Fête foraine/Parc d'attractions;Cimetière/Catacombes\nOmbre/Reflet;Rêve/Souvenir;Tatouage/Cicatrice;Ronflement/Hoquet;Embouteillage/File d'attente;Coup de foudre/Coup de soleil;Gueule de bois/Décalage horaire;Déjà-vu/Prémonition;Promesse/Pari;Rumeur/Ragot\nChatouille/Frisson;Fou rire/Éternuement;Vacances/Retraite;Anniversaire/Nouvel An;Mariage/Enterrement de vie de garçon;Secret/Surprise;Alibi/Excuse;Superstition/Manie;Autographe/Empreinte digitale;Arc-en-ciel/Aurore boréale", "people": "Napoléon Bonaparte/Jules César;Charles de Gaulle/Winston Churchill;Louis XIV/Louis XVI;Cléopâtre/Néfertiti;Jeanne d'Arc/Marie-Antoinette;Abraham Lincoln/George Washington;Gandhi/Nelson Mandela;Martin Luther King/Malcolm X;Alexandre le Grand/Gengis Khan;Vercingétorix/Attila\nÉlisabeth II/Margaret Thatcher;Barack Obama/John F. Kennedy;Donald Trump/Silvio Berlusconi;Emmanuel Macron/Justin Trudeau;Jacques Chirac/François Mitterrand;Angela Merkel/Ursula von der Leyen;Henri IV/François Ier;Christophe Colomb/Marco Polo;Che Guevara/Fidel Castro;Simone Veil/Gisèle Halimi\nLionel Messi/Cristiano Ronaldo;Roger Federer/Rafael Nadal;Kylian Mbappé/Ousmane Dembélé;Zinédine Zidane/Michel Platini;Pelé/Diego Maradona;Usain Bolt/Carl Lewis;Michael Jordan/LeBron James;Teddy Riner/David Douillet;Tony Parker/Victor Wembanyama;Serena Williams/Venus Williams\nNovak Djokovic/Carlos Alcaraz;Lewis Hamilton/Michael Schumacher;Mike Tyson/Mohamed Ali;Antoine Dupont/Sébastien Chabal;Léon Marchand/Michael Phelps;Marie-José Pérec/Laure Manaudou;Tadej Pogačar/Lance Armstrong;Didier Deschamps/Arsène Wenger;Neymar/Ronaldinho;Tiger Woods/Tony Hawk\nAlbert Einstein/Isaac Newton;Marie Curie/Rosalind Franklin;Louis Pasteur/Alexander Fleming;Galilée/Nicolas Copernic;Charles Darwin/Gregor Mendel;Thomas Edison/Nikola Tesla;Stephen Hawking/Carl Sagan;Neil Armstrong/Youri Gagarine;Thomas Pesquet/Buzz Aldrin;Sigmund Freud/Carl Jung\nArchimède/Pythagore;Ada Lovelace/Alan Turing;Gustave Eiffel/Ferdinand de Lesseps;Jacques-Yves Cousteau/Nicolas Hulot\nSteve Jobs/Bill Gates;Elon Musk/Jeff Bezos;Mark Zuckerberg/Larry Page;Bernard Arnault/François Pinault;Xavier Niel/Richard Branson;Coco Chanel/Christian Dior;Henry Ford/André Citroën;Warren Buffett/George Soros;Walt Disney/Stan Lee;Yves Saint Laurent/Karl Lagerfeld\nLouis de Funès/Bourvil;Omar Sy/Jamel Debbouze;Jean Dujardin/Gilles Lellouche;Brad Pitt/Leonardo DiCaprio;Tom Cruise/Keanu Reeves;Charlie Chaplin/Buster Keaton;Marilyn Monroe/Brigitte Bardot;Steven Spielberg/George Lucas;Alfred Hitchcock/Stanley Kubrick;Quentin Tarantino/Martin Scorsese\nJean-Paul Belmondo/Alain Delon;Will Smith/Eddie Murphy;Dany Boon/Kad Merad;Marion Cotillard/Audrey Tautou;Jim Carrey/Robin Williams;Arnold Schwarzenegger/Sylvester Stallone;Nagui/Arthur;Cyril Hanouna/Thierry Ardisson;Coluche/Pierre Desproges;Florence Foresti/Blanche Gardin\nMozart/Beethoven;Jean-Sébastien Bach/Antonio Vivaldi;Michael Jackson/Prince;Les Beatles/Les Rolling Stones;Édith Piaf/Dalida;Johnny Hallyday/Elvis Presley;Jacques Brel/Georges Brassens;Charles Aznavour/Serge Gainsbourg;Madonna/Lady Gaga;Beyoncé/Rihanna\nStromae/Orelsan;Aya Nakamura/Angèle;Freddie Mercury/David Bowie;Bob Marley/Jimi Hendrix;Daft Punk/David Guetta;Taylor Swift/Billie Eilish;Céline Dion/Mylène Farmer;Jul/Soprano;Eminem/Snoop Dogg;Claude François/Michel Sardou\nVictor Hugo/Émile Zola;Molière/William Shakespeare;Jules Verne/H. G. Wells;Agatha Christie/Arthur Conan Doyle;J. K. Rowling/J. R. R. Tolkien;Charles Baudelaire/Arthur Rimbaud;Albert Camus/Jean-Paul Sartre;Antoine de Saint-Exupéry/Roald Dahl;Alexandre Dumas/Honoré de Balzac;Jean de La Fontaine/Charles Perrault\nAmélie Nothomb/Marguerite Duras;Stephen King/H. P. Lovecraft;George Sand/Colette;Marcel Proust/Gustave Flaubert;Franz Kafka/George Orwell\nLéonard de Vinci/Michel-Ange;Pablo Picasso/Salvador Dalí;Vincent van Gogh/Paul Gauguin;Claude Monet/Auguste Renoir;Auguste Rodin/Camille Claudel;Banksy/Andy Warhol;Frida Kahlo/Yayoi Kusama;Socrate/Platon;Aristote/Confucius;Voltaire/Jean-Jacques Rousseau\nRené Descartes/Blaise Pascal;Friedrich Nietzsche/Karl Marx;Simone de Beauvoir/Hannah Arendt;Hergé/Albert Uderzo", "dates": "1|Chute du mur de Berlin|1989|Réunification allemande|1990\n1|Début de la Première Guerre mondiale|1914|Début de la Seconde Guerre mondiale|1939\n1|Bataille de Marignan|1515|Bataille de Waterloo|1815\n1|Prise de la Bastille|1789|Exécution de Louis XVI|1793\n1|Armistice de la Première Guerre mondiale|1918|Capitulation allemande de la Seconde Guerre mondiale|1945\n1|Premier pas de l'homme sur la Lune|1969|Premier homme dans l'espace|1961\n1|Découverte de l'Amérique par Christophe Colomb|1492|Premier tour du monde de l'expédition de Magellan|1519-1522\n1|Naufrage du Titanic|1912|Catastrophe du dirigeable Hindenburg|1937\n1|Sacre de Napoléon Ier|1804|Sacre de Charlemagne|800\n1|Débarquement de Normandie|1944|Débarquement de Provence|1944\n1|Bombardement d'Hiroshima|1945|Catastrophe de Tchernobyl|1986\n1|Appel du 18 Juin|1940|Libération de Paris|1944\n1|Première Coupe du monde de football gagnée par la France|1998|Deuxième Coupe du monde de football gagnée par la France|2018\n1|Attentats du 11 septembre|2001|Attaque de Pearl Harbor|1941\n1|Passage à l'euro en pièces et billets|2002|Traité de Maastricht|1992\n1|Abolition de la peine de mort en France|1981|Abolition définitive de l'esclavage en France|1848\n1|Droit de vote des femmes en France|1944|Loi Veil sur l'IVG|1975\n1|Mai 68|1968|Printemps de Prague|1968\n1|Assassinat de John F. Kennedy|1963|Assassinat de Martin Luther King|1968\n1|Chute de l'Empire romain d'Occident|476|Chute de Constantinople|1453\n1|Prise de la Bastille|1789|Commune de Paris|1871\n1|Inauguration de la tour Eiffel|1889|Inauguration de la statue de la Liberté|1886\n1|Catastrophe de Fukushima|2011|Catastrophe de Tchernobyl|1986\n1|Exposition universelle de Paris|1889|Exposition universelle de Paris|1900\n1|Grande Peste en Europe|1347-1352|Pandémie de grippe espagnole|1918-1920\n1|Guerre de Cent Ans|1337-1453|Guerre de Trente Ans|1618-1648\n1|Couronnement d'Élisabeth II|1953|Mariage de Charles et Diana|1981\n1|Élection de François Mitterrand|1981|Élection de Jacques Chirac|1995\n1|Première élection de Barack Obama|2008|Première élection de Donald Trump|2016\n1|Jeux olympiques de Paris|1924|Jeux olympiques de Paris|2024\n2|Traité de Versailles|1919|Traité de Rome|1957\n2|Traité de Rome|1957|Traité de Maastricht|1992\n2|Bataille d'Austerlitz|1805|Bataille de Trafalgar|1805\n2|Bataille de Verdun|1916|Bataille de la Somme|1916\n2|Bataille de Stalingrad|1942-1943|Bataille d'El-Alamein|1942\n2|Révolution française|1789|Révolution russe|1917\n2|Révolution de Juillet|1830|Révolution de Février|1848\n2|Déclaration d'indépendance des États-Unis|1776|Déclaration des droits de l'homme et du citoyen|1789\n2|Construction du mur de Berlin|1961|Crise des missiles de Cuba|1962\n2|Création de l'ONU|1945|Création de la Société des Nations|1920\n2|Création de l'OTAN|1949|Signature du pacte de Varsovie|1955\n2|Séparation des Églises et de l'État|1905|Lois Jules Ferry sur l'école|1881-1882\n2|Affaire Dreyfus : première condamnation|1894|Publication de J'accuse|1898\n2|Mort de Louis XIV|1715|Mort de Louis XV|1774\n2|Massacre de la Saint-Barthélemy|1572|Édit de Nantes|1598\n2|Édit de Nantes|1598|Révocation de l'édit de Nantes|1685\n2|Bataille de Poitiers contre les Omeyyades|732|Bataille de Bouvines|1214\n2|Conquête normande de l'Angleterre|1066|Première croisade|1096-1099\n2|Baptême de Clovis|vers 500|Couronnement d'Hugues Capet|987\n2|Fondation légendaire de Rome|753 av. J.-C.|Premiers Jeux olympiques antiques|776 av. J.-C.\n2|Assassinat de Jules César|44 av. J.-C.|Mort de Néron|68\n2|Éruption du Vésuve à Pompéi|79|Grand incendie de Rome|64\n2|Coup d'État du 18 Brumaire|1799|Coup d'État de Louis-Napoléon Bonaparte|1851\n2|Abdication de Napoléon à Fontainebleau|1814|Mort de Napoléon à Sainte-Hélène|1821\n2|Krach de Wall Street|1929|Faillite de Lehman Brothers|2008\n2|Premier vol des frères Wright|1903|Traversée de la Manche en avion par Blériot|1909\n2|Traversée de l'Atlantique par Lindbergh|1927|Traversée de la Manche en avion par Blériot|1909\n2|Spoutnik 1|1957|Vol de Youri Gagarine|1961\n2|Indépendance de l'Inde|1947|Indépendance de l'Algérie|1962\n2|Proclamation de l'État d'Israël|1948|Proclamation de la République populaire de Chine|1949\n2|Guerre de Corée|1950-1953|Guerre d'Indochine|1946-1954\n2|Accords d'Évian|1962|Accords de Genève sur l'Indochine|1954\n2|Dissolution de l'URSS|1991|Chute du mur de Berlin|1989\n2|Nuit du 4 août : abolition des privilèges|1789|Proclamation de la Première République|1792\n2|Prise des Tuileries|1792|Chute de Robespierre|1794\n2|Début de la guerre de Sécession|1861|Abolition de l'esclavage aux États-Unis par le 13e amendement|1865\n2|Invention de l'imprimerie par Gutenberg|vers 1450|Publication des 95 thèses de Luther|1517\n2|Ouverture du canal de Suez|1869|Ouverture du canal de Panama|1914\n2|Entrée en guerre des États-Unis en 1917|1917|Attaque de Pearl Harbor|1941\n2|Armistice de Rethondes|1918|Armistice franco-allemand de Compiègne|1940\n2|Accords de Munich|1938|Pacte germano-soviétique|1939\n2|Conférence de Yalta|1945|Conférence de Potsdam|1945\n2|Front populaire au pouvoir|1936|Début de la guerre d'Espagne|1936\n2|Libération d'Auschwitz|1945|Ouverture du procès de Nuremberg|1945\n2|Début de la Ve République|1958|Élection du président au suffrage universel direct décidée par référendum|1962\n2|Premier choc pétrolier|1973|Deuxième choc pétrolier|1979\n2|Révolution iranienne|1979|Invasion soviétique de l'Afghanistan|1979\n3|Traité de Verdun|843|Serments de Strasbourg|842\n3|Traité de Tordesillas|1494|Traité de Cateau-Cambrésis|1559\n3|Traités de Westphalie|1648|Traité des Pyrénées|1659\n3|Traité d'Utrecht|1713|Traité de Paris mettant fin à la guerre de Sept Ans|1763\n3|Congrès de Vienne|1814-1815|Congrès de Berlin|1878\n3|Bataille de Crécy|1346|Bataille d'Azincourt|1415\n3|Bataille de Pavie|1525|Bataille de Marignan|1515\n3|Bataille de Lépante|1571|Défaite de l'Invincible Armada|1588\n3|Bataille de Valmy|1792|Bataille de Jemappes|1792\n3|Bataille d'Iéna|1806|Bataille de Wagram|1809\n3|Bataille d'Eylau|1807|Bataille de Friedland|1807\n3|Bataille de Solférino|1859|Bataille de Sadowa|1866\n3|Bataille de Sedan|1870|Bataille de la Marne|1914\n3|Bataille de Marathon|490 av. J.-C.|Bataille des Thermopyles|480 av. J.-C.\n3|Bataille d'Alésia|52 av. J.-C.|Bataille de Gergovie|52 av. J.-C.\n3|Bataille de Cannes|216 av. J.-C.|Bataille de Zama|202 av. J.-C.\n3|Bataille de Midway|1942|Bataille de la mer de Corail|1942\n3|Première révolution anglaise : exécution de Charles Ier|1649|Glorieuse Révolution|1688\n3|Croisade contre les Albigeois|1209-1229|Bûcher de Montségur|1244\n3|Jeanne d'Arc délivre Orléans|1429|Mort de Jeanne d'Arc à Rouen|1431\n3|Ordonnance de Villers-Cotterêts|1539|Fondation de l'Académie française|1635\n3|Mort d'Henri IV|1610|Mort d'Henri III|1589\n3|La Fronde|1648-1653|Les Trois Glorieuses|1830\n3|Magna Carta|1215|Habeas Corpus Act|1679\n3|Schisme entre les Églises d'Orient et d'Occident|1054|Grand Schisme d'Occident|1378-1417\n3|Édit de Milan|313|Premier concile de Nicée|325\n3|Sac de Rome par les Wisigoths|410|Sac de Rome par les Vandales|455\n3|Unification de l'Italie : proclamation du royaume|1861|Proclamation de l'Empire allemand|1871\n3|Guerre de Crimée|1853-1856|Guerre franco-prussienne|1870-1871\n3|Crise de Suez|1956|Insurrection de Budapest|1956\n3|Révolution des Œillets|1974|Mort de Franco|1975\n3|Chute de Saïgon|1975|Bataille de Diên Biên Phu|1954\n3|Accords de Schengen|1985|Acte unique européen|1986\n3|Traité de Lisbonne|2007|Traité de Nice|2001"};
+
+/* ---------- Données ---------- */
+const split = s => s.trim().split(/[;\n]+/).map(x => x.trim()).filter(Boolean);
+const LIB = {
+  normal: split(RAW.normal).map(l => { const [a,b] = l.split("/"); return {a:{w:a},b:{w:b},lvl:0}; }),
+  dates: RAW.dates.trim().split("\n").map(l => { const [n,a,da,b,db] = l.split("|"); return {a:{w:a,d:da},b:{w:b,d:db},lvl:+n}; }),
+  people: split(RAW.people).map(l => { const [a,b] = l.split("/"); return {a:{w:a},b:{w:b},lvl:0}; })
+};
+const CATS = {
+  normal:{ic:"🎲",name:"Normal",desc:"Objets, animaux, métiers, vie quotidienne"},
+  dates:{ic:"🏛️",name:"Dates historiques",desc:"Événements qu'on confond facilement"},
+  people:{ic:"⭐",name:"Personnalités connues",desc:"Sport, musique, sciences, histoire…"}
+};
+
+/* ---------- Stockage et hasard ---------- */
+const store = {
+  get(k,def){ try{ const v = JSON.parse(localStorage.getItem("uc_"+k)); return v ?? def; }catch(e){ return def; } },
+  set(k,v){ try{ localStorage.setItem("uc_"+k, JSON.stringify(v)); }catch(e){} }
+};
+function randInt(n){
+  const c = window.crypto;
+  if(!c || !c.getRandomValues) return Math.floor(Math.random()*n);
+  const buf = new Uint32Array(1), limit = Math.floor(4294967296/n)*n;
+  do c.getRandomValues(buf); while(buf[0] >= limit);
+  return buf[0] % n;
+}
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=randInt(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ---------- Configuration ---------- */
+const cfg = Object.assign({n:4,u:1,w:0,names:"",cat:"normal",level:"auto",guess:true,noWhiteFirst:true}, store.get("cfg",{}));
+function clampCfg(prefer){
+  cfg.n = Math.min(30, Math.max(3, cfg.n|0 || 4));
+  const max = cfg.n - 2;                         // au moins 2 citoyens
+  cfg.u = Math.min(max, Math.max(0, cfg.u|0));
+  cfg.w = Math.min(max, Math.max(0, cfg.w|0));
+  while(cfg.u + cfg.w > max){ if(prefer==="u" && cfg.w>0) cfg.w--; else if(cfg.u>0 && prefer!=="u") cfg.u--; else cfg.w--; }
+  if(cfg.u + cfg.w === 0) cfg.u = 1;             // au moins 1 intrus
+}
+function playerNames(raw, n){
+  const given = String(raw).split(",").map(s => s.trim().replace(/\s+/g," ").slice(0,24));
+  const used = new Set(), out = [];
+  for(let i=0;i<n;i++){
+    const base = given[i] || "Joueur " + (i+1);
+    let name = base, k = 2;
+    while(used.has(name.toLowerCase())) name = base + " (" + (k++) + ")";
+    used.add(name.toLowerCase()); out.push(name);
+  }
+  return out;
+}
+
+/* ---------- Partie ---------- */
+let G = store.get("game", null);
+let S = {screen:"home"};
+const save = () => store.set("game", G);
+
+function drawPair(cat, level){
+  const all = LIB[cat];
+  const used = store.get("used", {});
+  let seen = new Set(used[cat] || []);
+  const key = p => p.a.w + "|" + (p.a.d||"") + "|" + p.b.w + "|" + (p.b.d||"");
+  let want = 0;
+  if(cat === "dates") want = level === "auto" ? Math.min(3, 1 + Math.floor(store.get("dcount",0)/3)) : +level;
+  const inLevel = all.filter(p => !want || p.lvl === want);
+  let pool = inLevel.filter(p => !seen.has(key(p)));
+  if(!pool.length){ inLevel.forEach(p => seen.delete(key(p))); pool = inLevel; } // tous joués : on recommence
+  const pair = pool[randInt(pool.length)];
+  seen.add(key(pair));
+  used[cat] = [...seen]; store.set("used", used);
+  if(cat === "dates") store.set("dcount", store.get("dcount",0)+1);
+  return pair;
+}
+function createGame(c){
+  const names = playerNames(c.names, c.n);
+  const pair = drawPair(c.cat, c.level);
+  const flip = randInt(2) === 1;
+  const civil = flip ? pair.b : pair.a, under = flip ? pair.a : pair.b;
+  const roles = shuffle([...Array(c.u).fill("u"), ...Array(c.w).fill("w"), ...Array(c.n-c.u-c.w).fill("c")]);
+  let players = shuffle(names.map((name,i) => ({name, role:roles[i], alive:true})));
+  if(c.noWhiteFirst && players[0].role === "w"){
+    const i = players.findIndex(p => p.role !== "w");
+    players = players.slice(i).concat(players.slice(0,i));
+  }
+  return {cat:c.cat, civil, under, players, phase:"reveal", idx:0, round:1, guess:c.guess, u:c.u, w:c.w, pending:null, missed:[], winners:null};
+}
+function secretFor(g, i){
+  const r = g.players[i].role;
+  return r === "w" ? null : r === "u" ? g.under : g.civil;
+}
+/* Conditions de victoire, évaluées uniquement après une élimination */
+function winner(g){
+  const alive = r => g.players.filter(p => p.alive && p.role === r).length;
+  const c = alive("c"), u = alive("u"), w = alive("w");
+  if(!u && !w) return ["c"];
+  if(c <= 1) return [u && "u", w && "w"].filter(Boolean);
+  if(u && u >= c) return ["u"];
+  return null;
+}
+function tally(votes, candidates){
+  const count = {}; candidates.forEach(i => count[i] = 0);
+  votes.forEach(v => count[v]++);
+  const max = Math.max(...Object.values(count));
+  return {count, top: candidates.filter(i => count[i] === max)};
+}
+
+/* ---------- Comparaison de la réponse de Mister White ---------- */
+const STOP = new Set("le la les l de des du d un une a au aux en et par sur".split(" "));
+const norm = s => s.toLowerCase().replace(/œ/g,"oe").replace(/æ/g,"ae").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/č/g,"c").replace(/[^a-z0-9]+/g," ").trim();
+const tokens = s => norm(s).split(" ").filter(t => t && !STOP.has(t));
+function dist(a,b){
+  let prev = [...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){
+    const cur=[i];
+    for(let j=1;j<=b.length;j++) cur[j]=Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    prev=cur;
+  }
+  return prev[b.length];
+}
+const near = (a,b) => a===b || (Math.min(a.length,b.length)>=5 && dist(a,b) <= (b.length>=9?2:1));
+function matches(guess, target, other, cat){
+  const g = tokens(guess), t = tokens(target), o = tokens(other);
+  if(!g.length) return false;
+  const gs = g.join(" "), ts = t.join(" ");
+  if(gs === ts || gs.replace(/ /g,"") === ts.replace(/ /g,"")) return true;
+  if(gs === o.join(" ")) return false;
+  if(t.every(x => g.some(y => near(y,x)))) return true;
+  if(cat === "people" && g.length === 1 && t.length > 1){ // nom de famille seul
+    const last = t[t.length-1];
+    return last.length > 2 && last !== o[o.length-1] && near(g[0], last);
+  }
+  return false;
+}
+
+/* ---------- Affichage ---------- */
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let lockUntil = 0, updateReady = null;
+
+function go(screen, extra){ S = Object.assign({screen}, extra); render(); window.scrollTo(0,0); }
+function render(){
+  app.innerHTML = '<section class="screen">' + VIEWS[S.screen]() + '</section>';
+}
+const btn = (a, label, cls="", attr="") => `<button type="button" class="btn ${cls}" data-a="${a}" ${attr}>${label}</button>`;
+const homeLink = () => `<button type="button" class="link" data-a="quit">Revenir à l'accueil</button>`;
+const stepper = (key, label, min, max) => `<div class="row"><h3>${label}</h3><div class="step">
+  <button type="button" data-a="step" data-k="${key}" data-d="-1" aria-label="Retirer : ${label}" ${cfg[key]<=min?"disabled":""}>−</button>
+  <output>${cfg[key]}</output>
+  <button type="button" data-a="step" data-k="${key}" data-d="1" aria-label="Ajouter : ${label}" ${cfg[key]>=max?"disabled":""}>+</button></div></div>`;
+const chips = names => names.map(n => `<span class="chip">${esc(n)}</span>`).join("");
+const alive = () => G.players.map((p,i) => i).filter(i => G.players[i].alive);
+
+const VIEWS = {
+  home(){
+    clampCfg();
+    const max = cfg.n-2, citizens = cfg.n-cfg.u-cfg.w, free = max-cfg.u-cfg.w;
+    const given = cfg.names.split(",").filter(s => s.trim()).length;
+    return `<h1>Undercover</h1><p class="mut center">Un téléphone, des mots secrets, des intrus.</p>
+    ${updateReady ? btn("update","Nouvelle version : mettre à jour","sec") : ""}
+    ${G ? btn("resume", G.phase==="over" ? "Voir la dernière partie" : "Reprendre la partie en cours","sec") : ""}
+    <div class="card">
+      ${stepper("n","Joueurs",3,30)}
+      ${stepper("u","Undercover",cfg.w?0:1, cfg.u+free)}
+      ${stepper("w","Mister White",cfg.u?0:1, cfg.w+free)}
+      <p class="mut">${citizens} citoyens · ${cfg.u+cfg.w} intrus</p>
+      ${cfg.u >= citizens ? '<p class="warn">Partie très déséquilibrée : les Undercover sont déjà aussi nombreux que les citoyens.</p>' : ""}
+    </div>
+    <div class="card">
+      <h3><label for="names">Prénoms, séparés par des virgules</label></h3>
+      <textarea id="names" placeholder="Léa, Hugo, Inès…" autocapitalize="words" autocomplete="off">${esc(cfg.names)}</textarea>
+      <p class="warn" id="extra">${given>cfg.n ? "Seuls les "+cfg.n+" premiers prénoms seront utilisés." : ""}</p>
+      <div class="chips" id="preview">${chips(playerNames(cfg.names,cfg.n))}</div>
+    </div>
+    <h3>Catégorie</h3>
+    <div class="cats">${Object.entries(CATS).map(([k,c]) => `<button type="button" class="opt" data-a="cat" data-k="${k}" aria-pressed="${cfg.cat===k}">
+      <span class="ic">${c.ic}</span><span><b>${c.name}</b><small>${c.desc} · ${LIB[k].length} duos</small></span></button>`).join("")}</div>
+    ${cfg.cat==="dates" ? `<div class="seg">${[["auto","Progressif"],["1","Facile"],["2","Moyen"],["3","Difficile"]].map(([v,l]) => `<button type="button" data-a="level" data-k="${v}" aria-pressed="${cfg.level===v}">${l}</button>`).join("")}</div>` : ""}
+    <div class="card">
+      <label class="check"><input type="checkbox" id="guess" ${cfg.guess?"checked":""}> Dernière chance : un Mister White éliminé peut deviner le mot</label>
+      <label class="check"><input type="checkbox" id="noWhiteFirst" ${cfg.noWhiteFirst?"checked":""}> Mister White ne commence jamais</label>
+    </div>
+    <div class="foot sticky">${btn("start","Lancer la partie")}</div>
+    <p class="mut center">Version ${APP_VERSION}</p>`;
+  },
+  pass(){
+    const p = G.players[G.idx];
+    return `<p class="mut center">Joueur ${G.idx+1} sur ${G.players.length}</p><div class="bar"><i style="width:${G.idx/G.players.length*100}%"></i></div>
+    <div class="hero"><div class="big">📱</div><p class="mut">Passe le téléphone à</p><h2>${esc(p.name)}</h2><p class="mut">Les autres ne regardent pas.</p></div>
+    <div class="foot">${btn("show","Voir mon information")}${homeLink()}</div>`;
+  },
+  secret(){
+    const s = secretFor(G, G.idx);
+    // Même mise en page pour tout le monde : rien n'indique le rôle.
+    const content = s ? `<div class="word ${s.w.length>22?"long":""}" lang="fr">${esc(s.w)}</div>${s.d?`<div class="date">${esc(s.d)}</div>`:""}` : `<div class="word">❔</div>`;
+    return `<p class="mut center">${esc(G.players[G.idx].name)}</p>
+    <div class="hero"><div class="card secret">${content}</div><p class="mut">Mémorise, puis masque.</p></div>
+    <div class="foot">${btn("hide","Masquer et passer au suivant")}</div>`;
+  },
+  ready(){
+    return `<div class="hero"><div class="big">✅</div><h2>Tout le monde est prêt</h2><p class="mut">La partie peut commencer.<br>Chacun donne un indice à son tour, sans dire son mot.</p></div>
+    <div class="foot">${btn("begin","Commencer la partie")}</div>`;
+  },
+  play(){
+    const out = G.players.filter(p => !p.alive);
+    return `<h2>Manche ${G.round}</h2><p class="mut center">Un indice chacun dans cet ordre, puis débattez.</p>
+    <div class="card"><h3>Encore en jeu (${alive().length})</h3><div class="players">
+      ${alive().map((i,k) => `<div class="opt"><b>${k+1}.</b><span>${esc(G.players[i].name)}</span></div>`).join("")}</div></div>
+    ${out.length ? `<div class="card"><h3>Éliminés (${out.length})</h3><div class="chips">${out.map(p => `<span class="chip out">${esc(p.name)}</span>`).join("")}</div></div>` : ""}
+    <p class="mut center">Au départ : ${G.u} Undercover, ${G.w} Mister White</p>
+    <div class="foot sticky">${btn("vote","Passer au vote")}${homeLink()}</div>`;
+  },
+  votePass(){
+    const v = S.voters[S.i];
+    return `<p class="mut center">${S.tie?"Second tour · ":""}Vote ${S.i+1} sur ${S.voters.length}</p><div class="bar"><i style="width:${S.i/S.voters.length*100}%"></i></div>
+    <div class="hero"><div class="big">🗳️</div><p class="mut">Passe le téléphone à</p><h2>${esc(G.players[v].name)}</h2><p class="mut">Ton vote reste secret.</p></div>
+    <div class="foot">${btn("ballot","Voter")}<button type="button" class="link" data-a="cancelVote">Annuler le vote</button></div>`;
+  },
+  ballot(){
+    const v = S.voters[S.i];
+    return `<h2>${esc(G.players[v].name)}, qui éliminer ?</h2>
+    <div class="players">${S.candidates.filter(i => i!==v).map(i => `<button type="button" class="opt" data-a="pick" data-k="${i}" aria-pressed="${S.pick===i}"><span>${esc(G.players[i].name)}</span></button>`).join("")}</div>
+    <div class="foot sticky">${btn("confirm","Valider mon vote","",S.pick==null?"disabled":"")}</div>`;
+  },
+  counted(){
+    return `<div class="hero"><div class="big">🔒</div><h2>Tous les votes sont enregistrés</h2><p class="mut">Posez le téléphone au milieu.</p></div>
+    <div class="foot">${btn("results","Afficher le résultat")}</div>`;
+  },
+  result(){
+    const {count, top} = S.res;
+    const list = S.candidates.slice().sort((a,b) => count[b]-count[a]).map(i => `<div class="opt" aria-pressed="${top.includes(i)}"><span>${esc(G.players[i].name)}</span><b class="badge">${count[i]} voix</b></div>`).join("");
+    const tied = top.length > 1;
+    return `<h2>${tied ? "Égalité !" : esc(G.players[top[0]].name) + " est désigné"}</h2><div class="players">${list}</div>
+    <div class="foot">${tied
+      ? btn("tie", S.tie ? "Refaire un tour" : "Second tour entre les ex æquo") + (S.tie ? btn("draw","Tirer au sort","sec") + `<button type="button" class="link" data-a="cancelVote">Reprendre la discussion</button>` : "")
+      : btn("eliminate","Éliminer " + esc(G.players[top[0]].name))}</div>`;
+  },
+  guess(){
+    const p = G.players[G.pending];
+    // Écran identique pour tous les éliminés, afin de ne pas révéler le rôle.
+    return `<div class="hero"><div class="big">🎯</div><h2>Dernière chance</h2><p><b>${esc(p.name)}</b>, prends le téléphone à l'abri des regards.</p>
+    <p class="mut">Mister White : écris le mot des citoyens.<br>Les autres : écrivez n'importe quel mot.</p>
+    <input type="text" id="answer" aria-label="Ta réponse" placeholder="Ta réponse" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+    <div class="foot">${btn("answer","Valider","","disabled")}</div>`;
+  },
+  out(){
+    return `<div class="hero"><div class="big">👋</div><h2>${esc(S.name)} quitte la partie</h2><p class="mut">Son rôle reste secret. La partie continue.</p></div>
+    <div class="foot">${btn("continue","Continuer la partie")}${homeLink()}</div>`;
+  },
+  over(){
+    const w = G.winners;
+    const title = w[0]==="c" ? "Les citoyens gagnent !" : w.length===2 ? "Victoire des intrus !" : w[0]==="u" ? "Les Undercover gagnent !" : "Mister White gagne !";
+    const role = {c:"Citoyen",u:"Undercover",w:"Mister White"};
+    const word = s => esc(s.w) + (s.d ? " (" + esc(s.d) + ")" : "");
+    return `<div class="center big">${w[0]==="c"?"🎉":"🕵️"}</div><h2>${title}</h2>
+    <div class="card"><p><span class="mut">Mot des citoyens</span><br><b>${word(G.civil)}</b></p>${G.u?`<p><span class="mut">Mot des Undercover</span><br><b>${word(G.under)}</b></p>`:""}</div>
+    <div class="players">${G.players.map(p => `<div class="opt"><span><b>${esc(p.name)}</b><small>${role[p.role]}${p.alive?"":" · éliminé"}</small></span></div>`).join("")}</div>
+    ${w[0]!=="w" ? G.missed.map((m,k) => `<button type="button" class="link" data-a="accept" data-k="${k}">La réponse « ${esc(m.text)} » de ${esc(G.players[m.i].name)} était juste ? Donner la victoire à Mister White</button>`).join("") : ""}
+    <div class="foot">${btn("again","Rejouer avec les mêmes joueurs")}${btn("menu","Revenir à l'accueil","sec")}</div>`;
+  }
+};
+
+/* ---------- Actions ---------- */
+function startVote(candidates, tie){
+  go("votePass", {voters: alive(), candidates, i:0, votes:[], tie});
+}
+function resume(){
+  if(!G) return go("home");
+  go({reveal:"pass", ready:"ready", play:"play", guess:"guess", over:"over"}[G.phase]);
+}
+function endOrContinue(name){
+  const w = winner(G);
+  if(w){ G.phase="over"; G.winners=w; save(); return go("over"); }
+  G.phase="play"; G.round++; save(); go("out", {name});
+}
+function eliminate(i){
+  G.players[i].alive = false;
+  if(G.guess && G.w > 0){ G.phase="guess"; G.pending=i; save(); return go("guess"); }
+  endOrContinue(G.players[i].name);
+}
+function newGame(){
+  clampCfg(); store.set("cfg", cfg);
+  G = createGame(cfg); save(); go("pass");
+}
+const ACT = {
+  step(el){ const k = el.dataset.k; cfg[k] += +el.dataset.d; clampCfg(k); store.set("cfg",cfg); const y = scrollY; render(); scrollTo(0,y); },
+  cat(el){ cfg.cat = el.dataset.k; store.set("cfg",cfg); const y = scrollY; render(); scrollTo(0,y); },
+  level(el){ cfg.level = el.dataset.k; store.set("cfg",cfg); const y = scrollY; render(); scrollTo(0,y); },
+  start(){ if(G && G.phase!=="over" && !confirm("Abandonner la partie en cours ?")) return; newGame(); },
+  resume,
+  update(){ updateReady && updateReady.postMessage("SKIP_WAITING"); },
+  quit(){ go("home"); },
+  menu(){ G = null; save(); go("home"); },
+  again(){ const names = cfg.names; newGame(); cfg.names = names; },
+  show(){ go("secret"); },
+  hide(){
+    if(S.screen !== "secret") return;
+    G.idx++;
+    if(G.idx >= G.players.length){ G.phase="ready"; save(); go("ready"); } else { save(); go("pass"); }
+  },
+  begin(){ G.phase="play"; save(); go("play"); },
+  vote(){ startVote(alive(), false); },
+  cancelVote(){ if(confirm("Annuler ce vote et reprendre la discussion ?")) go("play"); },
+  ballot(){ S.pick = null; S.screen = "ballot"; render(); scrollTo(0,0); },
+  pick(el){ S.pick = +el.dataset.k; const y = scrollY; render(); scrollTo(0,y); },
+  confirm(){
+    if(S.pick == null) return;
+    S.votes.push(S.pick); S.pick = null; S.i++;
+    S.screen = S.i < S.voters.length ? "votePass" : "counted"; render(); scrollTo(0,0);
+  },
+  results(){ S.res = tally(S.votes, S.candidates); S.screen="result"; render(); scrollTo(0,0); },
+  tie(){ startVote(S.res.top, true); },
+  draw(){ const i = S.res.top[randInt(S.res.top.length)]; S.res.top = [i]; render(); },
+  eliminate(){ eliminate(S.res.top[0]); },
+  answer(){
+    const text = document.getElementById("answer").value.trim();
+    if(!text) return;
+    const i = G.pending, p = G.players[i];
+    G.pending = null;
+    if(p.role === "w"){
+      if(matches(text, G.civil.w, G.under.w, G.cat)){ G.phase="over"; G.winners=["w"]; save(); return go("over"); }
+      G.missed.push({i, text});
+    }
+    endOrContinue(p.name);
+  },
+  continue(){ go("play"); },
+  accept(){ G.winners = ["w"]; save(); render(); }
+};
+
+app.addEventListener("click", e => {
+  const el = e.target.closest("[data-a]");
+  if(!el || el.disabled) return;
+  // Anti double-tap : évite qu'un second toucher révèle l'écran suivant.
+  const now = Date.now(), guarded = !["step","pick","cat","level"].includes(el.dataset.a);
+  if(guarded){ if(now < lockUntil) return; lockUntil = now + 450; }
+  ACT[el.dataset.a](el);
+});
+app.addEventListener("input", e => {
+  const t = e.target;
+  if(t.id === "names"){
+    cfg.names = t.value; store.set("cfg",cfg);
+    document.getElementById("preview").innerHTML = chips(playerNames(cfg.names,cfg.n));
+    document.getElementById("extra").textContent = t.value.split(",").filter(s=>s.trim()).length > cfg.n ? "Seuls les "+cfg.n+" premiers prénoms seront utilisés." : "";
+  }
+  if(t.id === "answer") app.querySelector('[data-a="answer"]').disabled = !t.value.trim();
+  if(t.id === "guess" || t.id === "noWhiteFirst"){ cfg[t.id] = t.checked; store.set("cfg",cfg); }
+});
+/* Si l'application passe en arrière-plan, on masque immédiatement tout écran secret. */
+document.addEventListener("visibilitychange", () => {
+  if(!document.hidden) return;
+  if(S.screen === "secret") go("pass");
+  else if(S.screen === "ballot"){ S.pick=null; S.screen="votePass"; render(); }
+  else if(S.screen === "guess") go("guess");
+});
+
+go("home");
+
+/* ---------- PWA ---------- */
+if("serviceWorker" in navigator && location.protocol !== "file:"){
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if(hadController && !reloading){ reloading = true; location.reload(); }
+  });
+  navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).then(reg => {
+    const offer = sw => { updateReady = sw; if(S.screen==="home") render(); };
+    if(reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+    reg.addEventListener("updatefound", () => {
+      const sw = reg.installing;
+      sw.addEventListener("statechange", () => { if(sw.state==="installed" && navigator.serviceWorker.controller) offer(sw); });
+    });
+    document.addEventListener("visibilitychange", () => { if(!document.hidden) reg.update().catch(()=>{}); });
+  }).catch(()=>{});
+}
+</script>
+</body>
+</html>
