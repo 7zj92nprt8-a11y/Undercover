@@ -1,5 +1,5 @@
 /* Changez VERSION à chaque mise à jour du jeu. */
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const CACHE = "undercover-" + VERSION;
 const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
 
